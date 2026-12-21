@@ -394,7 +394,7 @@ function setM(){document.querySelectorAll(".mseg button").forEach(function(b){b.
 function mnet(m,mt){return S.tx.filter(function(x){return x.d.slice(0,7)===m&&(x.m||"cash")===mt}).reduce(function(a,x){return a+(x.t==="in"?x.a:-x.a)},0)}
 function render(){
 var m=$("mo").value,inn=sum(m,"in"),out=sum(m,"out"),oc=cats("out");
-$("sIn").textContent=rp(inn);$("sOut").textContent=rp(out);var tot=0;$("sMeth").innerHTML=[["cash","Tunai"],["bs","BS"],["bn","BN"],["debit","Debit"]].map(function(a){var v=((S.sal||{})[a[0]]||0)+net(a[0]);tot+=v;return a[0]==="debit"&&!v?"":"<span>"+a[1]+" <i>"+rp(v)+"</i></span>"}).join("");$("sBal").textContent=rp(tot);$("sBal").closest(".box").classList.toggle("neg",tot<0);$("mid").textContent=rp(out);
+$("sIn").textContent=rp(inn);$("sOut").textContent=rp(out);var tot=0;$("sMeth").innerHTML=[["cash","Tunai"],["bs","BS"],["bn","BN"]].map(function(a){var v=((S.sal||{})[a[0]]||0)+net(a[0]);tot+=v;return"<span>"+a[1]+" <i>"+rp(v)+"</i></span>"}).join("");$("sBal").textContent=rp(tot);$("sBal").closest(".box").classList.toggle("neg",tot<0);$("mid").textContent=rp(out);
 $("bd").innerHTML=budBox(m,out);$("bd2").innerHTML=budBox(m,out).replace(/<button.*?<\/button>/,"");
 var by={};
 oc.forEach(function(c){by[c.k]=sum(m,"out",c.k)});
