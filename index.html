@@ -410,16 +410,25 @@ $("chart").innerHTML=d.map(function(r){return '<div'+(r[0]===m?' class="cur"':''
 $("rk").innerHTML=out?oc.filter(function(c){return by[c.k]>0}).sort(function(a,b){return by[b.k]-by[a.k]}).map(function(c){return '<div class="rr" style="--c:'+c.c+'"><div class="rh"><span class="rn"><i class="dot"></i>'+esc(c.n)+'</span><span class="rv">'+rp(by[c.k])+' <small>'+pct(by[c.k],out)+'</small></span></div><div class="prog"><i style="width:'+by[c.k]/out*100+'%"></i></div></div>'}).join(""):'<p class="muted">Belum ada pengeluaran bulan ini.</p>';
 var b=S.bud[m];$("bamt").value=b?fmt(b):""}
 function net(mt){return S.tx.filter(function(x){return(x.m||"cash")===mt}).reduce(function(a,x){return a+(x.t==="in"?x.a:-x.a)},0)}
-function line(m){var n=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),I=[],O=[],mx=0,i;
-for(i=0;i<n;i++)I[i]=O[i]=0;
-S.tx.forEach(function(x){if(x.d.slice(0,7)===m)(x.t==="in"?I:O)[+x.d.slice(8)-1]+=x.a});
-for(i=0;i<n;i++)mx=Math.max(mx,I[i],O[i]);
+function line(m){var n=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),I=[],O=[],D=[],mx=0,ti=0,to=0,bi=0,bo=0,i;
+for(i=0;i<n;i++){I[i]=O[i]=0;D[i]=[]}
+S.tx.forEach(function(x){if(x.d.slice(0,7)!==m)return;var d=+x.d.slice(8)-1;(x.t==="in"?I:O)[d]+=x.a;D[d].push(x)});
+for(i=0;i<n;i++){mx=Math.max(mx,I[i],O[i]);ti+=I[i];to+=O[i];if(I[i]>I[bi])bi=i;if(O[i]>O[bo])bo=i}
 if(!mx){$("hb").innerHTML='<p class="muted">Belum ada transaksi di bulan ini.</p>';return}
+var now=new Date(),cm=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),days=m===cm?now.getDate():n;
+function day(i){return(i+1)+"/"+m.slice(5)}
+function short(v){return v>=1e6?String(+(v/1e6).toFixed(2)).replace(".",",")+" jt":v>=1e3?+(v/1e3).toFixed(1)+" rb":v}
+function stat(l,v,x){return '<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px"><small class="muted">'+l+'</small><br><b>'+v+'</b>'+(x?'<br><small class="muted">'+x+'</small>':'')+'</div>'}
+function item(x){return esc(find(x.k).n)+(x.n?" ("+esc(x.n)+")":"")+' <b style="color:var(--'+x.t+')">'+(x.t==="in"?"+":"−")+rp(x.a)+'</b>'}
 function X(i){return 6+i*588/(n-1)}function Y(v){return 170-v/mx*160}
 function path(A,c){return '<path fill="none" stroke="'+c+'" stroke-width="2.5" vector-effect="non-scaling-stroke" d="M'+A.map(function(v,i){return X(i)+" "+Y(v)}).join("L")+'"/>'+A.map(function(v,i){return v?'<path stroke="'+c+'" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M'+X(i)+" "+Y(v)+'h0"/>':""}).join("")}
-var hit=I.map(function(v,i){var t=(i+1)+"/"+m.slice(5)+": masuk "+rp(v)+", keluar "+rp(O[i]);return '<rect x="'+(X(i)-294/(n-1))+'" y="0" width="'+588/(n-1)+'" height="180" fill="transparent" data-h="'+t+'"><title>'+t+'</title></rect>'}).join("");
-$("hb").innerHTML='<small class="muted">Tertinggi '+rp(mx)+'</small><svg viewBox="0 0 600 180" preserveAspectRatio="none" style="width:100%;height:190px;display:block" role="img" aria-label="Grafik harian uang masuk dan keluar"><path stroke="var(--line)" vector-effect="non-scaling-stroke" d="M0 10H600M0 90H600M0 170H600"/>'+path(I,"var(--in)")+path(O,"var(--out)")+hit+'</svg><div class="muted small" style="display:flex;justify-content:space-between"><span>Tgl 1</span><span>'+Math.ceil(n/2)+'</span><span>'+n+'</span></div><p class="small" id="hi" style="margin:6px 0 0">Ketuk grafik untuk melihat rincian tanggal.</p>'}
-$("hb").onclick=function(e){var t=e.target.getAttribute("data-h");if(t)$("hi").textContent=t};
+var hit=I.map(function(v,i){var t="<b>Tanggal "+day(i)+"</b>: masuk "+rp(v)+", keluar "+rp(O[i])+D[i].map(function(x){return "<br>• "+item(x)}).join("");return '<rect x="'+(X(i)-294/(n-1))+'" y="0" width="'+588/(n-1)+'" height="180" fill="transparent" data-h="'+esc(t)+'"/>'}).join("");
+var axis=[[10,mx],[90,mx/2],[170,0]].map(function(a){return '<span style="position:absolute;right:0;top:'+a[0]/1.8+'%;transform:translateY(-50%)">'+short(a[1])+'</span>'}).join("");
+var list=D.map(function(l,i){return l.length?'<div style="border-top:1px solid var(--line);padding:6px 0"><b>'+day(i)+'</b><br>'+l.map(item).join("<br>")+'</div>':""}).join("");
+$("hb").innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px">'+stat("Uang masuk",rp(ti))+stat("Uang keluar",rp(to))+stat("Selisih",(ti<to?"−":"+")+rp(Math.abs(ti-to)),ti<to?"Keluar lebih besar":"Masuk lebih besar atau sama")+stat("Rata-rata keluar per hari",rp(to/days),"Dari "+days+" hari")+stat("Pemasukan terbesar",ti?rp(I[bi]):"-",ti?"Tanggal "+day(bi):"")+stat("Pengeluaran terbesar",to?rp(O[bo]):"-",to?"Tanggal "+day(bo):"")+'</div>'
++'<div style="display:flex;gap:6px"><div class="muted small" style="position:relative;width:52px;height:190px;flex:none">'+axis+'</div><div style="flex:1;min-width:0"><svg viewBox="0 0 600 180" preserveAspectRatio="none" style="width:100%;height:190px;display:block" role="img" aria-label="Grafik harian uang masuk dan keluar"><path stroke="var(--line)" vector-effect="non-scaling-stroke" d="M0 10H600M0 90H600M0 170H600"/>'+path(I,"var(--in)")+path(O,"var(--out)")+hit+'</svg><div class="muted small" style="display:flex;justify-content:space-between"><span>Tgl 1</span><span>'+Math.ceil(n/2)+'</span><span>'+n+'</span></div></div></div>'
++'<p class="small" id="hi" style="margin:8px 0">Ketuk grafik untuk melihat rincian tanggal.</p><details class="small"><summary>Rincian semua tanggal</summary>'+list+'</details>'}
+$("hb").onclick=function(e){var t=e.target.getAttribute("data-h");if(t)$("hi").innerHTML=t};
 function show(t){document.querySelectorAll("[data-tab]").forEach(function(s){s.hidden=s.dataset.tab!==t});document.querySelectorAll("#nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.go===t)});var ab=document.querySelector("#nav button[aria-selected=\"true\"]");if(ab&&ab.scrollIntoView)ab.scrollIntoView({inline:"center",block:"nearest"})}
 function flash(id,t){$(id).textContent=t}
 document.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g)return show(g.dataset.go);
