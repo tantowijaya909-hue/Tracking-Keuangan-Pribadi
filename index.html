@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14452f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Keuangan"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <title>Catatan Keuangan Pribadi</title>
+<meta name="claude:search" content="Aplikasi catatan keuangan pribadi berbahasa Indonesia. Catat pemasukan dan pengeluaran, atur kategori dan anggaran bulanan, serta lihat rekap. Tampilan dashboard bertema hijau.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
 :root{--bg1:#dcebff;--bg2:#f6faff;--surface:#fff;--text:#1c2a44;--muted:#5d6b86;--line:#d3e1f6;--in:#16845a;--out:#d63a40;--accent:#2f6fed;--onacc:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -298,7 +299,7 @@ section.sw-l{animation:swL .22s ease-out}
 
 /* ===== Tunai & Debit ===== */
 .mw{display:grid;gap:4px;color:var(--muted);font-size:.85rem}
-.mseg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg1);border-radius:12px;padding:4px}
+.mseg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg1);border-radius:12px;padding:4px}
 .mseg button{border:0;background:none;border-radius:9px;padding:9px;font-weight:600;cursor:pointer;color:var(--text)}
 .mseg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .sum .box.bal .mb{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px;font-size:.78rem;line-height:1.3;color:var(--bf2);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -337,6 +338,7 @@ section.sw-l{animation:swL .22s ease-out}
 <div class="msw" role="group" aria-label="Pilih bulan"><button type="button" id="mprev" aria-label="Bulan sebelumnya"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="tl">Bulan lalu</span></button><div class="mc"><b id="mlab" aria-live="polite"></b><button type="button" id="mnow" hidden>Kembali ke bulan ini</button></div><button type="button" id="mnext" aria-label="Bulan berikutnya"><span class="tl">Bulan depan</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
 <div class="dtop"><div class="sum"><div class="box in"><span class="si" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg></span><div><small>Pemasukan</small><b id="sIn"></b></div></div><div class="box out"><span class="si" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span><div><small>Pengeluaran</small><b id="sOut"></b></div></div><div class="box bal"><span class="si" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><div><small>Sisa saldo</small><b id="sBal"></b><span class="mb" id="sMeth"></span></div></div></div>
 <div class="box" id="bd"></div></div>
+<div class="panel"><h2>Sisa uang saat ini</h2><form id="sf" style="max-width:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label>Tunai: <b id="v_cash" style="font-size:1.3rem;color:var(--text)"></b><input id="s_cash" inputmode="numeric" autocomplete="off" placeholder="Atur sisa baru"></label><label>Bank BS: <b id="v_bs" style="font-size:1.3rem;color:var(--text)"></b><input id="s_bs" inputmode="numeric" autocomplete="off" placeholder="Atur sisa baru"></label><label>Bank BN: <b id="v_bn" style="font-size:1.3rem;color:var(--text)"></b><input id="s_bn" inputmode="numeric" autocomplete="off" placeholder="Atur sisa baru"></label><button class="go" type="submit" style="grid-column:1/-1">Simpan sisa uang</button><p class="st" id="sst" aria-live="polite" style="grid-column:1/-1"></p></form></div>
 <div class="hero"><div class="hh"><div><small>Total pengeluaran</small><b id="mid"></b></div><div class="key"><span><i class="kb"></i>Terpakai</span><span><i class="kb o"></i>Melebihi batas</span><span><i class="kl"></i>Batas pos</span></div></div><div class="hb" id="hb" role="img" aria-label="Diagram batang pengeluaran per pos"></div></div>
 <div class="cards" id="cards"></div>
 </section>
@@ -345,14 +347,14 @@ section.sw-l{animation:swL .22s ease-out}
 <form id="f">
 <div class="seg" role="group" aria-label="Jenis transaksi"><button type="button" data-t="out" aria-pressed="true">Pengeluaran</button><button type="button" data-t="in" aria-pressed="false">Pemasukan</button></div>
 <label>Kategori<select id="cs"></select></label>
-<div class="mw"><span>Metode pembayaran</span><div class="mseg" role="group" aria-label="Metode pembayaran"><button type="button" data-m="cash" aria-pressed="true">Tunai</button><button type="button" data-m="debit" aria-pressed="false">Debit</button></div></div>
+<div class="mw"><span>Metode pembayaran</span><div class="mseg" role="group" aria-label="Metode pembayaran"><button type="button" data-m="cash" aria-pressed="true">Tunai</button><button type="button" data-m="bs" aria-pressed="false">Bank BS</button><button type="button" data-m="bn" aria-pressed="false">Bank BN</button></div></div>
 <label>Jumlah (Rp)<input id="amt" type="text" inputmode="numeric" autocomplete="off" required placeholder="mis. 150.000"></label>
 <label>Tanggal<input id="dt" type="date" required></label>
 <label>Catatan<input id="note" maxlength="60" placeholder="Opsional"></label>
 <button class="go" type="submit" id="lb2">Simpan transaksi</button><button type="button" class="ghost" id="cx" hidden>Batal</button><p class="st" id="st" aria-live="polite"></p>
 </form></div></section>
 
-<section data-tab="his" hidden><div class="panel"><h2>Riwayat transaksi</h2><ul class="tx" id="list"></ul></div></section>
+<section data-tab="his" hidden><div class="panel"><h2>Riwayat transaksi</h2><input id="q" type="search" aria-label="Cari transaksi" placeholder="Cari kategori, catatan, tanggal, BS, BN, jumlah" style="margin-bottom:12px"><ul class="tx" id="list"></ul></div></section>
 
 <section data-tab="cat" hidden><div class="panel"><h2>Tambah kategori</h2>
 <form id="cf"><label>Jenis<select id="ct"><option value="out">Pengeluaran</option><option value="in">Pemasukan</option></select></label>
@@ -392,7 +394,7 @@ function setM(){document.querySelectorAll(".mseg button").forEach(function(b){b.
 function mnet(m,mt){return S.tx.filter(function(x){return x.d.slice(0,7)===m&&(x.m||"cash")===mt}).reduce(function(a,x){return a+(x.t==="in"?x.a:-x.a)},0)}
 function render(){
 var m=$("mo").value,inn=sum(m,"in"),out=sum(m,"out"),oc=cats("out");
-$("sIn").textContent=rp(inn);$("sOut").textContent=rp(out);$("sBal").textContent=rp(inn-out);$("sBal").closest(".box").classList.toggle("neg",inn-out<0);$("sMeth").innerHTML="<span>Tunai <i>"+rp(mnet(m,"cash"))+"</i></span><span>Debit <i>"+rp(mnet(m,"debit"))+"</i></span>";$("mid").textContent=rp(out);
+$("sIn").textContent=rp(inn);$("sOut").textContent=rp(out);$("sBal").textContent=rp(inn-out);$("sBal").closest(".box").classList.toggle("neg",inn-out<0);$("sMeth").innerHTML="<span>Tunai <i>"+rp(mnet(m,"cash"))+"</i></span><span>BS <i>"+rp(mnet(m,"bs"))+"</i></span><span>BN <i>"+rp(mnet(m,"bn"))+"</i></span>"+(mnet(m,"debit")?"<span>Debit <i>"+rp(mnet(m,"debit"))+"</i></span>":"");$("mid").textContent=rp(out);
 $("bd").innerHTML=budBox(m,out);$("bd2").innerHTML=budBox(m,out).replace(/<button.*?<\/button>/,"");
 var by={};
 oc.forEach(function(c){by[c.k]=sum(m,"out",c.k)});
@@ -401,14 +403,15 @@ $("hb").innerHTML=oc.map(function(c){var L=lim(c,m),o=L>0&&by[c.k]>L;return '<di
 
 $("cards").innerHTML=oc.map(function(c){return '<article class="cat'+(lim(c,m)>0&&by[c.k]>lim(c,m)?" over":"")+'" style="--c:'+c.c+'"><i class="cd"></i><small>Pos keuangan</small><h3>'+esc(c.n)+'</h3><div><span>'+rp(by[c.k])+'</span><span>'+String(c.p).replace(".",",")+'%</span></div><div class="prog'+(lim(c,m)>0&&by[c.k]>lim(c,m)?" over":"")+'"><i style="width:'+(lim(c,m)?Math.min(100,by[c.k]/lim(c,m)*100):0)+'%"></i></div><small>'+(lim(c,m)?(by[c.k]>lim(c,m)?"Melebihi batas "+rp(by[c.k]-lim(c,m)):"Sisa batas "+rp(lim(c,m)-by[c.k]))+" · batas "+rp(lim(c,m)):"Belum ada batas")+'</small></article>'}).join("");
 $("bl").innerHTML=S.bud[m]?oc.map(function(c){var L=lim(c,m),ov=L>0&&by[c.k]>L;return '<div class="rr" style="--c:'+c.c+'"><div class="rh"><span class="rn"><i class="dot"></i>'+esc(c.n)+' <small>'+String(c.p).replace(".",",")+'%</small></span><span class="rv">'+rp(by[c.k])+' <small>/ '+rp(L)+'</small></span></div><div class="prog'+(ov?" over":"")+'"><i style="width:'+(L?Math.min(100,by[c.k]/L*100):0)+'%"></i></div></div>'}).join(""):'<p class="muted">Atur anggaran dulu untuk melihat batas tiap pos.</p>';
-var l=S.tx.filter(function(x){return x.d.slice(0,7)===m}).sort(function(a,b){return b.d.localeCompare(a.d)||b.id-a.id});
-$("list").innerHTML=l.length?l.map(function(x){var c=find(x.k);return '<li style="--c:'+c.c+'"><span class="d"><i></i></span><span class="m"><b>'+esc(c.n)+'</b><small>'+x.d.split("-").reverse().join("/")+" · "+(x.m==="debit"?"Debit":"Tunai")+(x.n?" · "+esc(x.n):"")+'</small></span><span class="a" style="color:var(--'+x.t+')">'+(x.t==="in"?"+":"−")+rp(x.a)+'</span><span class="ac"><button type="button" data-ed="'+x.id+'" aria-label="Ubah transaksi">Ubah</button><button type="button" data-del="'+x.id+'" aria-label="Hapus transaksi">✕</button></span></li>'}).join(""):'<li class="empty">Belum ada transaksi di bulan ini. Tambahkan lewat tab Tambah.</li>';
+var q=$("q").value.trim().toLowerCase(),l=S.tx.filter(function(x){if(!q)return x.d.slice(0,7)===m;return[find(x.k).n,x.n||"",x.d.split("-").reverse().join("/"),{debit:"Debit",bs:"BS",bn:"BN"}[x.m]||"Tunai",x.a,fmt(x.a)].join(" ").toLowerCase().indexOf(q)>-1}).sort(function(a,b){return b.d.localeCompare(a.d)||b.id-a.id});
+$("list").innerHTML=l.length?l.map(function(x){var c=find(x.k);return '<li style="--c:'+c.c+'"><span class="d"><i></i></span><span class="m"><b>'+esc(c.n)+'</b><small>'+x.d.split("-").reverse().join("/")+" · "+({debit:"Debit",bs:"BS",bn:"BN"}[x.m]||"Tunai")+(x.n?" · "+esc(x.n):"")+'</small></span><span class="a" style="color:var(--'+x.t+')">'+(x.t==="in"?"+":"−")+rp(x.a)+'</span><span class="ac"><button type="button" data-ed="'+x.id+'" aria-label="Ubah transaksi">Ubah</button><button type="button" data-del="'+x.id+'" aria-label="Hapus transaksi">✕</button></span></li>'}).join(""):'<li class="empty">'+(q?"Tidak ada transaksi yang cocok.":"Belum ada transaksi di bulan ini. Tambahkan lewat tab Tambah.")+'</li>';
 ["out","in"].forEach(function(t){$("cl-"+t).innerHTML=cats(t).map(function(c){return '<li style="--c:'+c.c+'"><span class="d"><i></i></span><span class="m"><b>'+esc(c.n)+'</b></span>'+(t==="out"?'<span class="lim"><span class="muted">Batas</span><input type="number" class="pi" min="0" max="100" step="0.1" value="'+c.p+'" data-p="'+c.k+'" aria-label="Batas persen '+esc(c.n)+'"><span class="muted">%</span></span>':"")+'<span class="ac"><button type="button" data-dc="'+c.k+'" aria-label="Hapus kategori '+esc(c.n)+'">✕</button></span></li>'}).join("")||'<li class="empty">Belum ada kategori.</li>'});
 var tp=Math.round(oc.reduce(function(a,c){return a+(c.p||0)},0)*10)/10;$("ptot").style.color=tp===100?"var(--in)":"var(--out)";$("ptot").textContent="Total batas: "+String(tp).replace(".",",")+"%"+(tp===100?" (pas 100%)":tp>100?" — kelebihan "+String(Math.round((tp-100)*10)/10).replace(".",",")+"%":" — "+String(Math.round((100-tp)*10)/10).replace(".",",")+"% belum dialokasikan");var ms=[0,1,2,3,4,5].map(function(i){return mon(m,5-i)}),mx=1;
 var d=ms.map(function(x){var a=sum(x,"in"),b=sum(x,"out");mx=Math.max(mx,a,b);return[x,a,b]});
 $("chart").innerHTML=d.map(function(r){return '<div'+(r[0]===m?' class="cur"':'')+'><span class="p"><i style="height:'+r[1]/mx*100+'%" title="'+rp(r[1])+'"></i><i style="height:'+r[2]/mx*100+'%" title="'+rp(r[2])+'"></i></span>'+["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][+r[0].slice(5)-1]+" "+r[0].slice(2,4)+'</div>'}).join("");
 $("rk").innerHTML=out?oc.filter(function(c){return by[c.k]>0}).sort(function(a,b){return by[b.k]-by[a.k]}).map(function(c){return '<div class="rr" style="--c:'+c.c+'"><div class="rh"><span class="rn"><i class="dot"></i>'+esc(c.n)+'</span><span class="rv">'+rp(by[c.k])+' <small>'+pct(by[c.k],out)+'</small></span></div><div class="prog"><i style="width:'+by[c.k]/out*100+'%"></i></div></div>'}).join(""):'<p class="muted">Belum ada pengeluaran bulan ini.</p>';
-var b=S.bud[m];$("bamt").value=b?fmt(b):""}
+var b=S.bud[m];$("bamt").value=b?fmt(b):"";["cash","bs","bn"].forEach(function(k){$("v_"+k).textContent=rp(((S.sal||{})[k]||0)+net(k))})}
+function net(mt){return S.tx.filter(function(x){return(x.m||"cash")===mt}).reduce(function(a,x){return a+(x.t==="in"?x.a:-x.a)},0)}
 function show(t){document.querySelectorAll("[data-tab]").forEach(function(s){s.hidden=s.dataset.tab!==t});document.querySelectorAll("#nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.go===t)});var ab=document.querySelector("#nav button[aria-selected=\"true\"]");if(ab&&ab.scrollIntoView)ab.scrollIntoView({inline:"center",block:"nearest"})}
 function flash(id,t){$(id).textContent=t}
 document.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g)return show(g.dataset.go);
@@ -433,7 +436,9 @@ function stopEdit(){editId=null;$("lb2").textContent="Simpan transaksi";$("cx").
 $("cx").onclick=function(){stopEdit();$("st").textContent="";show("his")};
 function num(v){return parseInt(String(v).replace(/\D/g,""),10)||0}
 function fmt(n){return n?String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,"."):""}
-["amt","bamt"].forEach(function(id){$(id).addEventListener("input",function(){var el=this,pos=el.selectionStart,len=el.value.length,f=fmt(num(el.value));el.value=f;var np=Math.max(0,pos+f.length-len);try{el.setSelectionRange(np,np)}catch(e){}})});
+["amt","bamt","s_cash","s_bs","s_bn"].forEach(function(id){$(id).addEventListener("input",function(){var el=this,pos=el.selectionStart,len=el.value.length,f=fmt(num(el.value));el.value=f;var np=Math.max(0,pos+f.length-len);try{el.setSelectionRange(np,np)}catch(e){}})});
+$("sf").onsubmit=function(e){e.preventDefault();var n=0;S.sal=S.sal||{};["cash","bs","bn"].forEach(function(k){var el=$("s_"+k);if(!/\d/.test(el.value))return;S.sal[k]=num(el.value)-net(k);el.value="";n++});if(n){save();render()}flash("sst",n?"Sisa uang tersimpan.":"Isi minimal satu angka.")};
+$("q").oninput=function(){render()};
 $("mo").onchange=render;
 var today=new Date().toISOString().slice(0,10);$("dt").value=today;$("mo").value=today.slice(0,7);
 function boot(){load();S.tx=S.tx.filter(function(x){return x.id>7});S.cats.forEach(function(c){if(c.p==null)c.p=c.t==="out"?(PCT[c.k]||0):0});if(S.bud[$("mo").value]==null)S.bud[$("mo").value]=3500000;save();fillCats();render();show("dash")}
