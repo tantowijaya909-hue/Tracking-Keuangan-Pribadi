@@ -386,7 +386,7 @@ section[data-tab="add"] h2{font-size:1rem}
 
 
 
-<section data-tab="his" hidden><div class="panel"><h2>Riwayat transaksi</h2><input id="q" type="search" aria-label="Cari transaksi" placeholder="Cari kategori, catatan, tanggal, BS, BN, jumlah" style="margin-bottom:12px"><ul class="tx" id="list"></ul></div></section>
+<section data-tab="his" hidden><div class="panel"><h2>Riwayat transaksi</h2><input id="q" type="search" aria-label="Cari transaksi" placeholder="Cari kategori, catatan, tanggal, BS, BN, jumlah" style="margin-bottom:12px"><button type="button" id="dl" class="ghost" style="margin-bottom:12px;min-height:44px">Unduh semua data (JSON)</button><ul class="tx" id="list"></ul></div></section>
 
 
 
@@ -585,5 +585,14 @@ $("mprev").onclick=function(){shift(-1)};$("mnext").onclick=function(){shift(1)}
 $("mnow").onclick=function(){$("mo").value=cur();render()};
 lab()})();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
+<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+(function(){var DL=null,b=document.getElementById("dl");
+try{if(window.claude&&claude.use)claude.use("downloads").then(function(d){DL=d}).catch(function(){})}catch(e){}
+function msg(t){b.textContent=t;setTimeout(function(){b.textContent="Unduh semua data (JSON)"},2500)}
+b.onclick=function(){var u=null;try{u=JSON.parse(localStorage.getItem(SES)||"null")}catch(e){}
+var p=JSON.stringify({aplikasi:"Catatan Keuangan Pribadi",diekspor:new Date().toISOString(),pengguna:u?{email:u.email,nama:u.name||u.n||null}:null,data:S},null,2),fn="catatan-keuangan-"+new Date().toISOString().slice(0,10)+".json";
+if(DL){DL.save({filename:fn,data:p}).then(function(){msg("Tersimpan \u2713")}).catch(function(e){msg(e&&e.code==="declined"?"Dibatalkan":"Gagal mengunduh")});return}
+if(window.claude){msg("Unduhan tidak tersedia di tampilan ini");return}
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([p],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();msg("Tersimpan \u2713")}})();
+</script>
 </body></html>
